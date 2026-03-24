@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .box {
+        height: 100px;
+        width: 100px;
+        border: 1px solid black;
+      }
+      .grid {
+        display: flex;
+        gap: 2px;
+        max-width: 500px;
+        flex-wrap: wrap;
+        margin: 10px 10px;
+      }
+      .active {
+        background-color: green;
+      }
+      .table {
+        display: grid;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid">
+      <div onclick="handleClick(0)" class="box"></div>
+      <div onclick="handleClick(1)" class="box"></div>
+      <div onclick="handleClick(2)" class="box"></div>
+      <div onclick="handleClick(3)" class="box"></div>
+      <div onclick="handleClick(4)" class="box"></div>
+      <div onclick="handleClick(5)" class="box"></div>
+      <div onclick="handleClick(6)" class="box"></div>
+      <div onclick="handleClick(7)" class="box"></div>
+      <div onclick="handleClick(8)" class="box"></div>
+      <div onclick="handleClick(9)" class="box"></div>
+      <div onclick="handleClick(10)" class="box"></div>
+      <div onclick="handleClick(11)" class="box"></div>
+      <div onclick="handleClick(12)" class="box"></div>
+      <div onclick="handleClick(13)" class="box"></div>
+      <div onclick="handleClick(14)" class="box"></div>
+      <div onclick="handleClick(15)" class="box"></div>
+    </div>
+    <div style="margin: 10px">
+      <input type="number" id="value" />
+      <button onclick="!disableStart && start()">Start</button>
+      <button id="pause" onclick="handlePause()">Pause</button>
+      <button onclick="reset()">Reset</button>
+    </div>
+    <div id="table"></div>
+  </body>
+
+  <script>
+    let intervalId = null;
+    let active = null;
+    let boxElement = null;
+    let startTime = null;
+    let record = [];
+    let pause = false;
+    let disableStart = false;
+
+    function reset() {
+      startTime = 0;
+      window.location.reload();
+      //   clearTimeout();
+      //   disableStart = false;
+      //   document.getElementById("table").innerHTML = "";
+      //   document.getElementById("value").value = "";
+      //   boxElement.classList.remove("active");
+      //   record = [];
+    }
+
+    function handlePause() {
+      const value = document.getElementById("pause").innerText;
+      console.log("value", value);
+      if (value === "Pause") {
+        pause = true;
+        document.getElementById("pause").innerText = "Continue";
+      } else {
+        pause = false;
+        start();
+        document.getElementById("pause").innerText = "Pause";
+      }
+    }
+
+    function start() {
+      disableStart = true;
+      startTime = 0;
+      const inputValue =
+        Number(document.getElementById("value").value) * 1000;
+      intervalId = setInterval(() => {
+        active = Math.floor(Math.random() * 16);
+        boxElement = Array.from(document.getElementsByClassName("box"))[active];
+        boxElement.classList.add("active");
+        startTime = performance.now();
+        clearInterval(intervalId);
+        inputValue &&
+          setTimeout(() => {
+            boxElement.classList.remove("active");
+            inputValue && !pause && start();
+          }, inputValue);
+      }, 0);
+    }
+
+    function handleClick(i) {
+      if (i == active) {
+        const ms = performance.now() + startTime;
+        record.push(startTime);
+        boxElement.classList.remove("active");
+        document.getElementById("table").innerHTML =
+          `${record.map((val, i) => `<p> Mouse Click Number: ${i} : Reaction Time: ${(val / 1000)?.toFixed(2)} s </p>`)}`;
+      }
+    }
+  </script>
+</html>
